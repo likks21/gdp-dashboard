@@ -61,13 +61,30 @@ if st.button("Predict Stock Price", type="primary"):
             ticker = stocks[company]
 
             # Download historical stock data
-            raw = yf.download(
-                ticker,
-                period=period,
-                interval="1d",
-                auto_adjust=True,
-                progress=False
-            )
+           raw = yf.download(
+    ticker,
+    period=period,
+    interval="1d",
+    auto_adjust=True,
+    progress=False,
+    threads=False
+)
+
+if raw.empty:
+    st.error("Unable to fetch stock data. Please try again later.")
+    st.stop()
+
+if isinstance(raw.columns, pd.MultiIndex):
+    raw.columns = raw.columns.get_level_values(0)
+
+required_columns = ["Close", "Volume"]
+
+if not all(col in raw.columns for col in required_columns):
+    st.error("Required stock data is missing.")
+    st.stop()
+
+raw = raw[required_columns].copy()
+raw = raw.dropna()
 
             if raw.empty:
                 st.error("Stock data unavailable. Please try again.")
