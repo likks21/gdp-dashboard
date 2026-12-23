@@ -159,12 +159,13 @@ raw = raw.dropna()
             # 8. Next day prediction
             # -----------------------------
 
-            latest_features = raw[features].iloc[[-1]]
+            latest_features = raw[features].dropna().iloc[[-1]]
 
-            next_price = model.predict(
-                latest_features
-            )[0]
+if latest_features.empty:
+    st.error("Latest stock features are unavailable.")
+    st.stop()
 
+next_price = model.predict(latest_features)[0]
             # -----------------------------
             # 9. Display results
             # -----------------------------
